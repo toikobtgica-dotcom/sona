@@ -12,6 +12,12 @@ Nhấp đúp **Mo-SONA-Campus.cmd** trong File Explorer, hoặc chạy `node ser
 
 Khi lấy mã từ GitHub, mở thư mục chứa `server.cjs` và chạy lệnh trên để thử cục bộ. Bản HTTPS dùng cùng quy tắc nghiệp vụ và lưu phiên mẫu trong D1. Lệnh `node site-build.cjs` tạo Worker tại `dist/server/index.js`. Khi triển khai lại, dùng binding `DB` và áp dụng migration trong thư mục `drizzle`.
 
+### Triển khai trên tài khoản Cloudflare của dự án
+
+`wrangler.jsonc` có cấu hình cho bản demo và binding D1 `DB`. Đăng nhập bằng `npx wrangler@4.169.1 login`. Khi thiết lập lần đầu, tạo cơ sở dữ liệu bằng `npx wrangler@4.169.1 d1 create sona-campus-demo` và điền `database_id` được Cloudflare cấp vào binding `DB`. Nếu cơ sở dữ liệu đã tồn tại, dùng ID của cơ sở dữ liệu dành cho bản demo.
+
+Chạy `npx wrangler@4.169.1 d1 migrations apply DB --remote` rồi `npx wrangler@4.169.1 deploy`. Lệnh deploy tự dựng Worker. Mở URL HTTPS do Cloudflare trả về để kiểm tra đăng nhập mẫu, chuyển vai và xuất Excel. [Hướng dẫn D1 của Cloudflare](https://developers.cloudflare.com/d1/get-started/)
+
 | Mã | Vai trò trong MVP |
 |---|---|
 | `SV04`, `SV13` | Sinh viên, xem hồ sơ cá nhân và điểm rèn luyện của mình |

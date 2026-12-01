@@ -1,0 +1,16 @@
+{
+  "name": "sona-campus-demo",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-08-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": { "command": "node site-build.cjs" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sona-campus-demo",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}
