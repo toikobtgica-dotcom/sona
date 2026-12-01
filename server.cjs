@@ -7,6 +7,8 @@ const {spawn}=require('node:child_process');
 const {createAuth}=require('./auth.cjs');
 const model=require('./operations.js');
 const {createInstitute}=require('./institute.cjs');
+const {sampleRoles,actionsFor,sessionView}=require('./application.cjs');
+const staticFiles=require('./site-assets.cjs');
 const showcase=process.argv.includes('--showcase');
 const sampleDir=showcase?fs.mkdtempSync(path.join(os.tmpdir(),'sona-showcase-')):null;
 const file=sampleDir?path.join(sampleDir,'activity.json'):
@@ -19,46 +21,7 @@ const accountFile=sampleDir?path.join(sampleDir,'accounts.json'):
   path.resolve(process.env.SONA_ACCOUNTS_FILE||path.join(path.dirname(file),'accounts.json'));
 const address='http://'+host+':'+port;
 const allowedHosts=new Set([host+':'+port,'localhost:'+port]);
-const showcaseRoles=showcase?[
-  ['student','Theo dõi hồ sơ và điểm rèn luyện'],
-  ['newStudent','Khám phá và đăng ký hoạt động'],
-  ['host','Tổ chức hoạt động và điểm danh'],
-  ['review','Rà soát hồ sơ và duyệt điểm rèn luyện'],
-  ['supervisor','Điểm danh lớp và lập phiếu'],
-].map(([key,task])=>{
-  const {id,name,label,short}=model.actors[key];
-  return {id,name,label,short,task};
-}):[];
-const actionsFor={
-  student:new Set(['goal','bookmark','register','withdraw','evidence','self-attendance']),
-  host:new Set(['create-event','edit-event','publish-event','registration','attendance','batch-attendance','attendance-exception','configure-operations','rehearse']),
-  review:new Set(['event','review','repair','revoke','reset']),
-};
 let auth;
-const staticFiles = new Map(Object.entries({
-  '/':['index.html','text/html; charset=utf-8'],
-  '/index.html':['index.html','text/html; charset=utf-8'],
-  '/style.css':['style.css','text/css; charset=utf-8'],
-  '/model.js':['model.js','text/javascript; charset=utf-8'],
-  '/campus.js':['campus.js','text/javascript; charset=utf-8'],
-  '/portal.js':['portal.js','text/javascript; charset=utf-8'],
-  '/portal.css':['portal.css','text/css; charset=utf-8'],
-  '/institute-ui.js':['institute-ui.js','text/javascript; charset=utf-8'],
-  '/institute.css':['institute.css','text/css; charset=utf-8'],
-  '/operations.js':['operations.js','text/javascript; charset=utf-8'],
-  '/operations-ui.js':['operations-ui.js','text/javascript; charset=utf-8'],
-  '/operations-controller.js':['operations-controller.js','text/javascript; charset=utf-8'],
-  '/operations.css':['operations.css','text/css; charset=utf-8'],
-  '/access.css':['access.css','text/css; charset=utf-8'],
-  '/vendor/qrcode.js':['vendor/qrcode.js','text/javascript; charset=utf-8'],
-  '/vendor/jsQR.js':['vendor/jsQR.js','text/javascript; charset=utf-8'],
-  '/store.js':['store.js','text/javascript; charset=utf-8'],
-  '/app.js':['app.js','text/javascript; charset=utf-8'],
-  '/assets/workshop.webp':['assets/workshop.webp','image/webp'],
-  '/assets/campus.webp':['assets/campus.webp','image/webp'],
-  '/assets/community.webp':['assets/community.webp','image/webp'],
-  '/assets/career.webp':['assets/career.webp','image/webp'],
-}));
 fs.mkdirSync(path.dirname(file),{recursive:true});
 
 const initial=model.createSeed();
@@ -75,11 +38,7 @@ function save(state) {
   fs.renameSync(staging,file);
 }
 const institute=createInstitute(path.join(path.dirname(file),'institute.json'),{campusView:(actor,id)=>model.view(load(),actor,id)});
-function sessionView(actor,id) {
-  if(actor.role==='institute')return {actor,features,version:0,today:model.today(),
-    event:{id:'',published:false},events:[],records:[],ops:{method:'manual',slots:[]}};
-  return {...model.view(load(),actor,id),features};
-}
+const view=(actor,id)=>sessionView(actor,features,actor.role==='institute'?undefined:load(),id);
 function reply(res,status,data) {
   res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
   res.end(JSON.stringify(data));
@@ -125,16 +84,16 @@ const server=http.createServer(async (req,res)=>{
     if(!allowedOrigin(req)) {reply(res,403,{error:'Nguồn yêu cầu không được phép.'});return;}
     if(name==='/api/showcase'||name==='/api/showcase/login') {
       if(showcase&&req.method==='GET'&&name==='/api/showcase') {
-        reply(res,200,{roles:showcaseRoles});return;
+        reply(res,200,{roles:sampleRoles});return;
       }
       if(showcase&&req.method==='POST'&&name==='/api/showcase/login') {
         const input=await body(req,8192);
-        if(!showcaseRoles.some(role=>role.id===input?.account)) {
+        if(!sampleRoles.some(role=>role.id===input?.account)) {
           reply(res,400,{error:'Hãy chọn một tài khoản mẫu trong danh sách.'});return;
         }
         const session=auth.quickLogin(req,input?.account);
         res.setHeader('Set-Cookie',auth.cookie(session.token));
-        reply(res,200,sessionView(session.actor));return;
+        reply(res,200,view(session.actor));return;
       }
       reply(res,404,{error:'Không tìm thấy.'});return;
     }
@@ -144,16 +103,16 @@ const server=http.createServer(async (req,res)=>{
     if(req.method==='POST' && name==='/api/login') {
       const input=await body(req,8192);
       const session=await auth.login(req,input);
-      const view=sessionView(session.actor,input.eventId);
+      const accountView=view(session.actor,input.eventId);
       res.setHeader('Set-Cookie',session.device?[auth.cookie(session.token),auth.deviceCookie(session.device)]:auth.cookie(session.token));
-      reply(res,200,view);
+      reply(res,200,accountView);
       return;
     }
     if(req.method==='POST'&&name==='/api/unlock'){
       const input=await body(req,8192);
       const unlocked=await auth.unlock(req,input.password);
       res.setHeader('Set-Cookie',auth.cookie(unlocked.token));
-      reply(res,200,sessionView(unlocked.actor,input.eventId));return;
+      reply(res,200,view(unlocked.actor,input.eventId));return;
     }
     const session=auth.authorize(req,{includeLocked:true});
     if(!session) {
@@ -172,7 +131,7 @@ const server=http.createServer(async (req,res)=>{
       auth.lock(session);
       reply(res,200,{account:session.actor.id});return;
     }
-    if(req.method==='GET' && name==='/api/state') {reply(res,200,sessionView(session.actor,url.searchParams.get('event')));return;}
+    if(req.method==='GET' && name==='/api/state') {reply(res,200,view(session.actor,url.searchParams.get('event')));return;}
     if(req.method==='GET'&&name==='/api/institute') {reply(res,200,institute.view(session.actor));return;}
     if(req.method==='POST'&&name==='/api/institute/action') {
       if(req.headers['x-sona-account']!==session.actor.id){reply(res,409,{error:'Tài khoản đã thay đổi. Mở lại không gian làm việc.'});return;}

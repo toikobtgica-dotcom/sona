@@ -4,11 +4,13 @@ SONA Campus là không gian tổ chức và tham gia hoạt động dành cho si
 
 ## Mở và trình diễn
 
+**[Mở SONA Campus Demo trực tuyến](https://sona-campus-demo.frosty-comet-2056.chatgpt.site/)**. Chọn một trong năm tài khoản mẫu. Mỗi trình duyệt có một phiên dữ liệu riêng. Bản trực tuyến nhận tệp minh họa PDF, PNG hoặc JPG tối đa 300 KB.
+
 Nhấp đúp **Mo-SONA-Campus.cmd** trong File Explorer, hoặc chạy `node server.cjs` ở thư mục nguồn. Sau đó mở [SONA Campus cục bộ](http://127.0.0.1:4173/). Tệp HTML trong gói là trang mở ứng dụng. Cửa sổ SONA hiển thị thông tin tài khoản mới ở lần cấp mật khẩu. Máy cần Node.js 20 trở lên.
 
 Để trình diễn trên máy chấm, nhấp đúp **Mo-SONA-Demo.cmd** hoặc chạy `node server.cjs --showcase`. Mở [bản trình diễn cục bộ](http://127.0.0.1:4174/), chọn một tài khoản ở cột **Đăng nhập nhanh**. Trong ứng dụng, dùng **Đổi vai mẫu** ở thanh bên hoặc **Đổi vai** trên điện thoại. Bản này chạy tại cổng riêng, dùng phiên và dữ liệu minh họa riêng. Các thay đổi mẫu được giữ khi đổi vai và trở về dữ liệu ban đầu khi khởi động lại máy chủ trình diễn. Sau buổi chấm, đóng cửa sổ **SONA Campus Demo** hoặc chạy `Mo-SONA-Demo.cmd --stop` trong thư mục ứng dụng để tắt lối đăng nhập nhanh.
 
-Khi lấy mã từ GitHub, mở thư mục chứa `server.cjs` và chạy lệnh trên. MVP dùng máy chủ Node.js để đăng nhập, xử lý hồ sơ và xuất tệp. Để mở ứng dụng qua internet cần một môi trường chạy Node.js có HTTPS. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) phục vụ các trang tĩnh.
+Khi lấy mã từ GitHub, mở thư mục chứa `server.cjs` và chạy lệnh trên để thử cục bộ. Bản HTTPS dùng cùng quy tắc nghiệp vụ và lưu phiên mẫu trong D1. Lệnh `node site-build.cjs` tạo Worker tại `dist/server/index.js`. Khi triển khai lại, dùng binding `DB` và áp dụng migration trong thư mục `drizzle`.
 
 | Mã | Vai trò trong MVP |
 |---|---|

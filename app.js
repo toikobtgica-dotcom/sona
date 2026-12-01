@@ -76,6 +76,7 @@ const stateText={
 let data=null;
 let actor=null;
 const isShowcase=document.body.hasAttribute('data-showcase');
+const publicShowcase=document.body.hasAttribute('data-public-showcase');
 let sampleRoles=[];
 let accountHint='';
 let screen='overview';
@@ -275,9 +276,10 @@ function fileView(r) {
     (r.file?button(r.file.name,{action:'download-file',id:r.id,glyph:'paperclip',variant:'secondary'}):'')+'</section>';
 }
 function evidenceForm(r) {
+  const fileLimit=data.features?.maxEvidenceBytes?'300 KB':'2 MB';
   return '<form id="evidence-form" class="record-form" data-id="'+r.id+'"><h3>'+ (r.status==='returned'?'Bổ sung minh chứng':'Gửi minh chứng')+'</h3>'+
     '<label class="field"><span class="field-title">Mã tham chiếu <span class="optional">Nếu có</span></span><input name="ref" maxlength="80" autocomplete="off" placeholder="Ví dụ MC04-v2"></label>'+
-    '<label for="proof-file" class="file-pick">'+icon('paperclip')+'<span><strong id="file-name">Chọn tệp minh chứng</strong><small>PDF, PNG hoặc JPG · tối đa 2 MB</small></span>'+
+    '<label for="proof-file" class="file-pick">'+icon('paperclip')+'<span><strong id="file-name">Chọn tệp minh chứng</strong><small>PDF, PNG hoặc JPG · tối đa '+fileLimit+(publicShowcase?' · Dùng tệp mẫu':'')+'</small></span>'+
     '<input type="file" id="proof-file" name="file" accept="application/pdf,image/png,image/jpeg"></label>'+
     '<label class="field"><span class="field-title">Ghi chú <span class="optional">Không bắt buộc</span></span><textarea name="note" rows="2" maxlength="250" placeholder="Thông tin giúp người rà soát hiểu minh chứng"></textarea></label>'+
     '<p class="form-error" role="alert" hidden></p><button class="btn primary" type="submit">Gửi minh chứng</button></form>';
@@ -633,7 +635,10 @@ async function exportCsv(control) {
 }
 function serialize(file) {
   if(!file||file.size===0)return Promise.resolve(null);
-  if(file.size>model.limit||!model.types.includes(file.type))return Promise.reject(new Error('Dùng tệp PDF, PNG hoặc JPG tối đa 2 MB.'));
+  const uploadLimit=data.features?.maxEvidenceBytes||model.limit;
+  if(file.size>uploadLimit||!model.types.includes(file.type)){
+    return Promise.reject(new Error('Dùng tệp PDF, PNG hoặc JPG tối đa '+(uploadLimit===model.limit?'2 MB':'300 KB')+'.'));
+  }
   return new Promise((resolve,reject)=>{
     const reader=new FileReader();
     reader.onload=()=>resolve({name:file.name,type:file.type,data:String(reader.result).split(',')[1]});
@@ -716,7 +721,7 @@ function loginScreen(message='',lockedAccount='') {
       brand+'<strong>Trải nghiệm SONA Campus</strong><p>Khám phá hoạt động sinh viên, quy trình tổ chức và công việc của Viện.</p></div>'+
       '<aside class="access-panel showcase-panel" aria-labelledby="showcase-title"><p class="showcase-kicker">Bản trình diễn</p><h1 id="showcase-title">Đăng nhập nhanh</h1>'+
       '<p class="access-intro">Chọn một tài khoản mẫu để vào thẳng không gian làm việc.</p>'+sampleRoleList(message)+
-      '<p class="showcase-note">Dữ liệu minh họa dùng riêng cho bản trình diễn.</p></aside></div>';
+      '<p class="showcase-note">'+(publicShowcase?'Dữ liệu mẫu được giữ riêng theo trình duyệt. Hãy dùng thông tin và tệp minh họa.':'Dữ liệu minh họa dùng riêng cho bản trình diễn.')+'</p></aside></div>';
     return;
   }
   if(lockedAccount)accountHint=lockedAccount;

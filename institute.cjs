@@ -1,5 +1,4 @@
 'use strict';
-const fs=require('node:fs');
 const {randomBytes,createHash}=require('node:crypto');
 const {workbook}=require('./xlsx.cjs');
 const campusModel=require('./model.js');
@@ -244,17 +243,19 @@ function createStudent(state,actor,action,now){
 }
 const supervisor=new Set(['save-session','close-session','create-case','create-archive','create-student']);
 const lead=new Set(['reopen-session','decide-case','reverse-case','resolve-case','create-archive','create-student']);
-function createInstitute(file,{campusView,now=()=>new Date().toISOString()}) {
-  function load() {
-    if(!fs.existsSync(file))return blank();
-    const saved=JSON.parse(fs.readFileSync(file,'utf8'));
-    return {...blank(),...saved};
-  }
-  function persist(state) {
-    const stage=file+'.tmp';
-    fs.writeFileSync(stage,JSON.stringify(state),{encoding:'utf8',mode:0o600});
-    fs.renameSync(stage,file);
-  }
+function fileStorage(file) {
+  const fs=require('node:fs');
+  return {
+    read:()=>fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):null,
+    write(state){
+      const stage=file+'.tmp';
+      fs.writeFileSync(stage,JSON.stringify(state),{encoding:'utf8',mode:0o600});
+      fs.renameSync(stage,file);
+    },
+  };
+}
+function createInstitute(file,{campusView,now=()=>new Date().toISOString(),storage=fileStorage(file)}) {
+  const load=()=>({...blank(),...storage.read()});
   function run(actor,action) {
     const type=action?.type;
     if(!(actor.role==='student'&&type==='object-case'||actor.institute==='supervisor'&&supervisor.has(type)||
@@ -293,7 +294,7 @@ function createInstitute(file,{campusView,now=()=>new Date().toISOString()}) {
       case 'create-student':studentId=createStudent(state,actor,action,at);break;
     }
     state.version++;
-    persist(state);
+    storage.write(state);
     return {view:apiView(state,actor,at),archiveId,studentId};
   }
   function getArchive(actor,id) {
