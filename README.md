@@ -4,7 +4,7 @@ SONA Campus là không gian tổ chức và tham gia hoạt động dành cho si
 
 ## Mở và trình diễn
 
-**[Mở SONA Campus Demo trực tuyến](https://sona-campus-demo.frosty-comet-2056.chatgpt.site/)**. Chọn một trong năm tài khoản mẫu. Mỗi trình duyệt có một phiên dữ liệu riêng. Bản trực tuyến nhận tệp minh họa PDF, PNG hoặc JPG tối đa 300 KB.
+**[Mở SONA Campus Demo trực tuyến](https://sona-campus-demo.toikobtgica-dcc.workers.dev/)**. Chọn một trong năm tài khoản mẫu. Mỗi trình duyệt có một phiên dữ liệu riêng. Bản trực tuyến nhận tệp minh họa PDF, PNG hoặc JPG tối đa 300 KB.
 
 Nhấp đúp **Mo-SONA-Campus.cmd** trong File Explorer, hoặc chạy `node server.cjs` ở thư mục nguồn. Sau đó mở [SONA Campus cục bộ](http://127.0.0.1:4173/). Tệp HTML trong gói là trang mở ứng dụng. Cửa sổ SONA hiển thị thông tin tài khoản mới ở lần cấp mật khẩu. Máy cần Node.js 20 trở lên.
 
