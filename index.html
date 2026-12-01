@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112e2b">
+  <meta name="description" content="SONA Campus hỗ trợ đăng ký, rà soát và bàn giao hồ sơ hoạt động sinh viên.">
+  <title>SONA Campus · Hoạt động sinh viên</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23112e2b%27/%3E%3Cpath d=%27M15 15C4 16 4 7 10 7c4 0 6 3 5 8zm2 0c-1-11 8-11 8-5 0 4-3 6-8 5zm0 2c11-1 11 8 5 8-4 0-6-3-5-8zm-2 0c1 11-8 11-8 5 0-4 3-6 8-5z%27 fill=%27%23bde6c5%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./portal.css">
+  <link rel="stylesheet" href="./operations.css">
+  <link rel="stylesheet" href="./access.css">
+  <script defer src="./model.js"></script>
+  <script defer src="./campus.js"></script>
+  <script defer src="./operations.js"></script>
+  <script defer src="./store.js"></script>
+  <script defer src="./vendor/qrcode.js"></script>
+  <script defer src="./vendor/jsQR.js"></script>
+  <script defer src="./operations-ui.js"></script>
+  <script defer src="./operations-controller.js"></script>
+  <script defer src="./portal.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip">Đến nội dung</a>
+  <div id="app" class="shell" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="Điều hướng SONA Campus"></aside>
+    <div class="workspace">
+      <header id="topbar" class="topbar"></header>
+      <main id="main-content" class="main" tabindex="-1"></main>
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Điều hướng trên điện thoại"></nav>
+    </div>
+  </div>
+  <main id="welcome" class="welcome" aria-live="polite">
+    <div class="loading-card"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p>Đang mở SONA Campus…</p></div>
+  </main>
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript>SONA Campus cần JavaScript để xử lý hồ sơ.</noscript>
+</body>
+</html>

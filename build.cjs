@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const target=process.argv[2]||path.resolve(__dirname,'../outputs/SONA-Campus-MVP/SONA-Campus-MVP.html');
+const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
+const styles='<style>\n'+['style.css','access.css'].map(read).join('\n')+'\n</style>';
+const cover='data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'assets/campus.webp')).toString('base64');
+const output=read('launcher.html').replace('{{styles}}',()=>styles).replace('{{cover}}',()=>cover);
+fs.mkdirSync(path.dirname(target),{recursive:true});
+fs.writeFileSync(target,output,'utf8');
+console.log(target);
